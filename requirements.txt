@@ -1,0 +1,1 @@
+Flask>=3.0,<4.0\nPySide6>=6.7,<7.0\nPyInstaller>=6.0,<7.0\n
