@@ -1,33 +1,26 @@
 name: Build Windows EXE
 on:
-  workflow_dispatch:
   push:
-    branches: [ "main" ]
-permissions:
-  contents: read
+    branches: [main]
+  workflow_dispatch:
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Build EXE
-        run: pyinstaller --noconfirm --clean --onefile --windowed --name Dota2MiniOverlay main.py
-      - name: Include GSI configuration
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path dist\gsi-config | Out-Null
-          Copy-Item gamestate_integration_dota2_mini_overlay.cfg dist\gsi-config\
-      - uses: actions/upload-artifact@v4
+        run: pyinstaller --noconfirm --clean --windowed --name Dota2MiniOverlay --collect-all PySide6 main.py
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
         with:
           name: Dota2MiniOverlay-Windows
-          path: |
-            dist/Dota2MiniOverlay.exe
-            dist/gsi-config/gamestate_integration_dota2_mini_overlay.cfg
-          retention-days: 30
+          path: dist/Dota2MiniOverlay/Dota2MiniOverlay.exe
